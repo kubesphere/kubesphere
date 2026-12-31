@@ -53,11 +53,11 @@ Which clusters do you want to deploy Vector to?
 1. **OpenSearch endpoint URL** (required)
    - Example: `http://<node-ip>:30920` or `https://opensearch.example.com:9200`
 
-2. **OpenSearch credentials** (required)
+2. **OpenSearch credentials** (required — provide via a protected configuration source, secret manager, or existing Kubernetes Secret reference where supported; avoid pasting plaintext passwords into shared logs or committed manifests)
    - Username (default: `admin`)
-   - Password
+   - Password (or an existing secret/protected configuration reference)
 
-**DO NOT proceed to Step 3 until user provides both endpoint and credentials.**
+**DO NOT proceed to Step 3 until both the endpoint and a protected credential source are confirmed.**
 
 #### Step 3: Get Latest Vector Version (if not provided by user)
 
@@ -107,7 +107,10 @@ spec:
           auth:
             strategy: basic
             user: <OPENSEARCH_USER>
-            password: <OPENSEARCH_PASSWORD>
+            # Supply via protected configuration, secret injection, or an existing
+            # Kubernetes Secret reference (e.g., secretKeyRef / env var substitution)
+            # where supported by your deployment workflow; avoid committing plaintext passwords.
+            password: <OPENSEARCH_PASSWORD_OR_SECRET_REF>
           endpoints:
             - <OPENSEARCH_ENDPOINT>
   clusterScheduling:
@@ -120,7 +123,7 @@ spec:
 - `<VECTOR_VERSION>`: From Step 2 (e.g., `1.1.4`)
 - `<OPENSEARCH_ENDPOINT>`: User-provided endpoint (e.g., `http://<node-ip>:30920`)
 - `<OPENSEARCH_USER>`: User-provided username (default: `admin`)
-- `<OPENSEARCH_PASSWORD>`: User-provided password
+- `<OPENSEARCH_PASSWORD_OR_SECRET_REF>`: Protected password value injected at deploy time or existing Secret reference where supported (avoid committing plaintext credentials)
 - `<TARGET_CLUSTERS>`: User-confirmed cluster names
 
 **⚠️ DO NOT generate InstallPlan until all placeholders have real values.**
@@ -162,7 +165,10 @@ spec:
           auth:
             strategy: basic
             user: <OPENSEARCH_USER>
-            password: <OPENSEARCH_PASSWORD>
+            # Supply via protected configuration, secret injection, or an existing
+            # Kubernetes Secret reference (e.g., secretKeyRef / env var substitution)
+            # where supported by your deployment workflow; avoid committing plaintext passwords.
+            password: <OPENSEARCH_PASSWORD_OR_SECRET_REF>
           endpoints:
             - <OPENSEARCH_ENDPOINT>
       exportMetrics:
@@ -279,7 +285,10 @@ spec:
           auth:
             strategy: basic
             user: <OPENSEARCH_USER>
-            password: <OPENSEARCH_PASSWORD>
+            # Supply via protected configuration, secret injection, or an existing
+            # Kubernetes Secret reference (e.g., secretKeyRef / env var substitution)
+            # where supported by your deployment workflow; avoid committing plaintext passwords.
+            password: <OPENSEARCH_PASSWORD_OR_SECRET_REF>
           endpoints:
             - <OPENSEARCH_ENDPOINT>
   clusterScheduling:
@@ -318,7 +327,10 @@ spec:
           auth:
             strategy: basic
             user: <OPENSEARCH_USER>
-            password: <OPENSEARCH_PASSWORD>
+            # Supply via protected configuration, secret injection, or an existing
+            # Kubernetes Secret reference (e.g., secretKeyRef / env var substitution)
+            # where supported by your deployment workflow; avoid committing plaintext passwords.
+            password: <OPENSEARCH_PASSWORD_OR_SECRET_REF>
           endpoints:
             - <OPENSEARCH_ENDPOINT>
   clusterScheduling:

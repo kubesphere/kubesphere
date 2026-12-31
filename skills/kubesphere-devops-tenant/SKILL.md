@@ -100,7 +100,10 @@ TOKEN_RESPONSE=$(curl -s -X POST "${KUBESPHERE_URL}/oauth/token" \
 ACCESS_TOKEN=$(echo "$TOKEN_RESPONSE" | jq -r '.access_token')
 
 # Token expires in 7200 seconds (2 hours)
-echo "Token obtained: ${ACCESS_TOKEN:0:50}..."
+# Avoid printing any portion of the token to stdout/logs
+if [ -n "$ACCESS_TOKEN" ] && [ "$ACCESS_TOKEN" != "null" ]; then
+  echo "Token obtained successfully."
+fi
 ```
 
 ### Using Token with API
@@ -117,25 +120,25 @@ curl -s "${KUBESPHERE_API}/kapis/devops.kubesphere.io/v1alpha2/namespaces/${DEVO
 
 ## Complete Working Example
 
-Here's a verified workflow using tenant credentials (stoneshi / P@88w0rd):
+Here's a verified workflow using tenant credentials loaded from protected environment variables or a secret manager (do not hardcode passwords in scripts or logs):
 
 ### Step 1: Authenticate
 ```bash
 export KUBESPHERE_API="http://kubesphere-apiserver.kubesphere-system.svc:80"
-export USERNAME="stoneshi"
-export PASSWORD='P@88w0rd'
+export USERNAME="${KUBESPHERE_USERNAME:?Set KUBESPHERE_USERNAME in a protected environment}"
+export PASSWORD="${KUBESPHERE_PASSWORD:?Set KUBESPHERE_PASSWORD in a protected environment}"
 
 # Get OAuth token
 TOKEN_RESPONSE=$(curl -s -X POST "${KUBESPHERE_API}/oauth/token" \
   -H "Content-Type: application/x-www-form-urlencoded" \
-  -d "grant_type=password" \
-  -d "username=${USERNAME}" \
-  -d "password=${PASSWORD}" \
-  -d "client_id=kubesphere" \
-  -d "client_secret=kubesphere")
+  --data-urlencode "grant_type=password" \
+  --data-urlencode "username=${USERNAME}" \
+  --data-urlencode "password=${PASSWORD}" \
+  --data-urlencode "client_id=kubesphere" \
+  --data-urlencode "client_secret=kubesphere")
 
 export API_TOKEN=$(echo "$TOKEN_RESPONSE" | jq -r '.access_token')
-echo "Authenticated as: $(curl -s ${KUBESPHERE_API}/kapis/iam.kubesphere.io/v1beta1/users/stoneshi -H "Authorization: Bearer ${API_TOKEN}" | jq -r '.metadata.name')"
+echo "Authenticated as: $(curl -s "${KUBESPHERE_API}/kapis/iam.kubesphere.io/v1beta1/users/${USERNAME}" -H "Authorization: Bearer ${API_TOKEN}" | jq -r '.metadata.name')"
 ```
 
 ### Step 2: Access Workspace Resources
@@ -790,9 +793,9 @@ echo "$NAMESPACES" | jq -r '.items[].metadata.name' | grep "devopstest"
 
 ```bash
 export KUBESPHERE_API="http://kubesphere-apiserver:80"
-export USERNAME="stone-ns-admin"
-export PASSWORD="P@88w0rd"
-export WORKSPACE="stone"
+export USERNAME="${KUBESPHERE_USERNAME:?Set KUBESPHERE_USERNAME in a protected environment}"
+export PASSWORD="${KUBESPHERE_PASSWORD:?Set KUBESPHERE_PASSWORD in a protected environment}"
+export WORKSPACE="<your-workspace>"
 
 # Get OAuth token
 TOKEN=$(curl -s -X POST -H 'Content-Type: application/x-www-form-urlencoded' \
